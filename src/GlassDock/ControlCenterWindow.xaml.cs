@@ -1,0 +1,74 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Threading;
+
+namespace GlassDock;
+
+public partial class ControlCenterWindow : Window
+{
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private DateTime _deadline;
+    private bool _running;
+
+    public ControlCenterWindow()
+    {
+        InitializeComponent();
+        _timer.Tick += Timer_Tick;
+    }
+
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        var area = SystemParameters.WorkArea;
+        Left = area.Right - Width - 18;
+        Top = area.Bottom - Height - 112;
+    }
+
+    private void OpenSetting_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string uri }) return;
+        try { Process.Start(new ProcessStartInfo("explorer.exe", uri) { UseShellExecute = true }); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Glass Dock"); }
+    }
+
+    private void Timer_Click(object sender, RoutedEventArgs e)
+    {
+        if (_running)
+        {
+            _timer.Stop();
+            _running = false;
+            TimerButton.Content = "Start";
+            TimerStatus.Text = "Timer stopped";
+            return;
+        }
+
+        if (!int.TryParse(MinutesBox.Text, out var minutes) || minutes is < 1 or > 180)
+        {
+            MessageBox.Show("Enter a duration between 1 and 180 minutes.", "Glass Dock");
+            return;
+        }
+
+        _deadline = DateTime.Now.AddMinutes(minutes);
+        _running = true;
+        TimerButton.Content = "Stop";
+        _timer.Start();
+        Timer_Tick(this, EventArgs.Empty);
+    }
+
+    private void Timer_Tick(object? sender, EventArgs e)
+    {
+        var remaining = _deadline - DateTime.Now;
+        if (remaining <= TimeSpan.Zero)
+        {
+            _timer.Stop();
+            _running = false;
+            TimerButton.Content = "Start";
+            TimerStatus.Text = "Time is up!";
+            MessageBox.Show("Your focus timer is complete.", "Glass Dock",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        TimerStatus.Text = $"Remaining: {remaining:mm\\:ss}";
+    }
+
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+}
