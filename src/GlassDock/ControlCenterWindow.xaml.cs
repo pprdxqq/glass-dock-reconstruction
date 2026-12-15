@@ -70,5 +70,30 @@ public partial class ControlCenterWindow : Window
         TimerStatus.Text = $"Remaining: {remaining:mm\\:ss}";
     }
 
+    private void PowerAction_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string action }) return;
+        if (action != "lock")
+        {
+            var choice = MessageBox.Show($"Are you sure you want to {action} this PC?",
+                "Glass Dock", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (choice != MessageBoxResult.Yes) return;
+        }
+
+        try
+        {
+            var start = action switch
+            {
+                "lock" => new ProcessStartInfo("rundll32.exe", "user32.dll,LockWorkStation"),
+                "sleep" => new ProcessStartInfo("rundll32.exe", "powrprof.dll,SetSuspendState 0,1,0"),
+                "restart" => new ProcessStartInfo("shutdown.exe", "/r /t 0"),
+                "shutdown" => new ProcessStartInfo("shutdown.exe", "/s /t 0"),
+                _ => null
+            };
+            if (start is not null) Process.Start(start);
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Glass Dock"); }
+    }
+
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }
