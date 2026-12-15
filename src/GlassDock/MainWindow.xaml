@@ -46,8 +46,9 @@
         <ItemsControl ItemsSource="{Binding DockItems}" VerticalAlignment="Center">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate><DataTemplate>
-            <Button Style="{StaticResource DockButton}" Content="{Binding Glyph}" ToolTip="{Binding Name}"
+            <Button Style="{StaticResource DockButton}" ToolTip="{Binding Name}"
                     Tag="{Binding}" Click="PinnedApp_Click">
+              <Image Source="{Binding Icon}" Width="36" Height="36" Stretch="Uniform"/>
               <Button.ContextMenu><ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                 <MenuItem Header="Remove from dock" Click="Unpin_Click"/>
               </ContextMenu></Button.ContextMenu>
