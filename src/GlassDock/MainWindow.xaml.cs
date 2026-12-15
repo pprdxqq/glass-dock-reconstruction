@@ -161,8 +161,12 @@ public partial class MainWindow : Window
         foreach (var item in _dockItems)
             item.IsRunning = runningProcesses.Contains(item.ProcessKey);
 
+        var orderedWindows = windows.OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase).Take(8).ToList();
+        if (_runningApps.Select(x => x.WindowHandle).SequenceEqual(orderedWindows.Select(x => x.WindowHandle)))
+            return;
+
         _runningApps.Clear();
-        foreach (var app in windows.OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase).Take(8))
+        foreach (var app in orderedWindows)
             _runningApps.Add(app);
     }
 
