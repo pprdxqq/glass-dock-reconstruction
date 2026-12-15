@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Windows.Media.Imaging;
 using System.Windows;
 using System.Windows.Interop;
 
@@ -12,6 +14,7 @@ public sealed class DockItem
     public string Name { get; set; } = "";
     public string Path { get; set; } = "";
     public string Glyph { get; set; } = "◈";
+    [JsonIgnore] public BitmapSource? Icon { get; set; }
 }
 
 public partial class MainWindow : Window
@@ -38,7 +41,10 @@ public partial class MainWindow : Window
             {
                 var saved = JsonSerializer.Deserialize<List<DockItem>>(File.ReadAllText(_pinsFile)) ?? [];
                 foreach (var item in saved.Where(x => File.Exists(x.Path)))
+                {
+                    item.Icon = NativeMethods.GetFileIcon(item.Path);
                     _dockItems.Add(item);
+                }
             }
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
@@ -51,7 +57,7 @@ public partial class MainWindow : Window
             var explorer = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
             var explorerPath = System.IO.Path.Combine(explorer, "explorer.exe");
             if (File.Exists(explorerPath))
-                _dockItems.Add(new DockItem { Name = "File Explorer", Path = explorerPath, Glyph = "▣" });
+                _dockItems.Add(new DockItem { Name = "File Explorer", Path = explorerPath, Glyph = "▣", Icon = NativeMethods.GetFileIcon(explorerPath) });
             SavePins();
         }
     }
@@ -80,7 +86,7 @@ public partial class MainWindow : Window
         launcher.PinRequested += app =>
         {
             if (_dockItems.Any(x => string.Equals(x.Path, app.Path, StringComparison.OrdinalIgnoreCase))) return;
-            _dockItems.Add(new DockItem { Name = app.Name, Path = app.Path, Glyph = "◈" });
+            _dockItems.Add(new DockItem { Name = app.Name, Path = app.Path, Glyph = "◈", Icon = NativeMethods.GetFileIcon(app.Path) });
             SavePins();
         };
         launcher.Show();
