@@ -77,6 +77,12 @@ public partial class MainWindow : Window
     private void Launcher_Click(object sender, RoutedEventArgs e)
     {
         var launcher = new LauncherWindow { Owner = this };
+        launcher.PinRequested += app =>
+        {
+            if (_dockItems.Any(x => string.Equals(x.Path, app.Path, StringComparison.OrdinalIgnoreCase))) return;
+            _dockItems.Add(new DockItem { Name = app.Name, Path = app.Path, Glyph = "◈" });
+            SavePins();
+        };
         launcher.Show();
         launcher.Activate();
     }
