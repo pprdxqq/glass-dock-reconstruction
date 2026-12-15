@@ -1,0 +1,40 @@
+<Window x:Class="GlassDock.OnboardingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Welcome to Glass Dock" Width="900" Height="600"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize">
+  <Border CornerRadius="30" BorderBrush="#77FFFFFF" BorderThickness="1" Background="#F012151D" Padding="42">
+    <Border.Effect><DropShadowEffect BlurRadius="34" ShadowDepth="8" Opacity=".45"/></Border.Effect>
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <DockPanel>
+        <TextBlock Text="GLASS DOCK" Foreground="#FFB8C0D0" FontSize="12" FontWeight="SemiBold" LetterSpacing="2"/>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Content="EN" Background="#FF477FF5" Foreground="White" BorderThickness="0" Padding="12,6" Margin="4,0"/>
+          <Button Content="FR" Background="#22FFFFFF" Foreground="#FFB8C0D0" BorderThickness="0" Padding="12,6" Margin="4,0"/>
+        </StackPanel>
+      </DockPanel>
+      <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="610">
+        <Border Width="82" Height="82" CornerRadius="24" Background="#FF343A49" BorderBrush="#88FFFFFF" BorderThickness="1" HorizontalAlignment="Center" Margin="0,0,0,26">
+          <TextBlock Text="•••" FontSize="32" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock x:Name="Heading" Text="Welcome to Glass Dock" Foreground="#FFF7F8FC" FontSize="34" FontWeight="Bold" TextAlignment="Center" Margin="0,0,0,14"/>
+        <TextBlock x:Name="Description" Text="Your new dock, rebuilt in liquid glass. Let's set it up together, step by step." Foreground="#FFB8C0D0" FontSize="17" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,28"/>
+        <Border CornerRadius="22" Background="#1EFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" Padding="20" Width="480">
+          <StackPanel>
+            <TextBlock x:Name="StepTitle" Text="A dock that stays within reach" Foreground="White" FontWeight="SemiBold" FontSize="16" TextAlignment="Center"/>
+            <TextBlock x:Name="StepDescription" Text="It sits above your windows. Open the app launcher to find your installed apps, then pin your favourites to the dock." Foreground="#FFB8C0D0" FontSize="13" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,0"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <DockPanel Grid.Row="2" LastChildFill="False">
+        <TextBlock x:Name="StepCounter" Text="01 / 03" Foreground="#FF8E98A9" VerticalAlignment="Center"/>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="BackButton" Content="Back" Visibility="Collapsed" Click="Back_Click" Padding="20,10" Margin="0,0,10,0" Background="#22FFFFFF" Foreground="White" BorderBrush="#44FFFFFF"/>
+          <Button x:Name="NextButton" Content="Get started" Click="Next_Click" Padding="24,10" Background="#FF477FF5" Foreground="White" BorderBrush="#FF83A9FF" FontWeight="SemiBold"/>
+        </StackPanel>
+      </DockPanel>
+    </Grid>
+  </Border>
+</Window>
