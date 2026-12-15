@@ -38,6 +38,11 @@
   </Window.Resources>
   <Grid>
     <Border Margin="8,7,8,13" CornerRadius="30" BorderThickness="1" BorderBrush="#66FFFFFF">
+      <Border.ContextMenu><ContextMenu>
+        <MenuItem Header="Settings" Click="Settings_Click"/>
+        <Separator/>
+        <MenuItem Header="Exit Glass Dock" Click="Exit_Click"/>
+      </ContextMenu></Border.ContextMenu>
       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#E82A2D3B" Offset="0"/><GradientStop Color="#E8101420" Offset="1"/>
       </LinearGradientBrush></Border.Background>
