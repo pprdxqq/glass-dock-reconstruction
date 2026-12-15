@@ -76,8 +76,10 @@
               <Button Content="◖" FontSize="16" Foreground="#FFE7EAF2" Background="Transparent" BorderThickness="0" Padding="3" Click="ControlCenter_Click" ToolTip="Sound"/>
             </StackPanel>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-              <TextBlock x:Name="ClockText" Text="--:--" Foreground="#FFF7F8FC" FontWeight="SemiBold" FontSize="13" TextAlignment="Right"/>
-              <TextBlock x:Name="DateText" Text="---" Foreground="#FFB8C0D0" FontSize="9" TextAlignment="Right"/>
+              <Button Background="Transparent" BorderThickness="0" Padding="0" Click="Calendar_Click" ToolTip="Open calendar">
+                <StackPanel><TextBlock x:Name="ClockText" Text="--:--" Foreground="#FFF7F8FC" FontWeight="SemiBold" FontSize="13" TextAlignment="Right"/>
+                  <TextBlock x:Name="DateText" Text="---" Foreground="#FFB8C0D0" FontSize="9" TextAlignment="Right"/></StackPanel>
+              </Button>
             </StackPanel>
           </Grid>
         </Border>
