@@ -82,6 +82,17 @@
               </Button>
             </DataTemplate></ItemsControl.ItemTemplate>
           </ItemsControl>
+          <ItemsControl ItemsSource="{Binding RunningApps}" VerticalAlignment="Center" Margin="4,0,0,0">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate><DataTemplate>
+              <Button Style="{StaticResource DockButton}" ToolTip="{Binding Title}" Tag="{Binding}" Click="ActivateRunningApp_Click">
+                <Button.ContextMenu><ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                  <MenuItem Header="Close window" Click="CloseRunningApp_Click"/>
+                </ContextMenu></Button.ContextMenu>
+                <Image Source="{Binding Icon}" Width="36" Height="36" Stretch="Uniform"/>
+              </Button>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
         </StackPanel>
         <Border Grid.Column="2" CornerRadius="22" Background="#18FFFFFF" BorderBrush="#28FFFFFF" BorderThickness="1" Margin="8,0,0,0" Padding="10,4">
           <Grid>
