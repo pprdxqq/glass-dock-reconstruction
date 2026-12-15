@@ -54,9 +54,19 @@ public sealed class DockItem : INotifyPropertyChanged
     }
 }
 
+public sealed class RunningApp
+{
+    public string Name { get; init; } = "";
+    public string Title { get; init; } = "";
+    public string ProcessName { get; init; } = "";
+    public IntPtr WindowHandle { get; init; }
+    public BitmapSource? Icon { get; init; }
+}
+
 public partial class MainWindow : Window
 {
     private readonly ObservableCollection<DockItem> _dockItems = [];
+    private readonly ObservableCollection<RunningApp> _runningApps = [];
     private readonly DispatcherTimer _runningTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly WindowsKeyHook _windowsKeyHook;
@@ -65,6 +75,7 @@ public partial class MainWindow : Window
         "GlassDock", "pins.json");
 
     public ObservableCollection<DockItem> DockItems => _dockItems;
+    public ObservableCollection<RunningApp> RunningApps => _runningApps;
 
     public MainWindow()
     {
@@ -113,13 +124,33 @@ public partial class MainWindow : Window
 
     private void RefreshRunningApps()
     {
-        var running = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var pinnedKeys = _dockItems.Select(x => x.ProcessKey).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var runningProcesses = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var windows = new List<RunningApp>();
+
         foreach (var process in Process.GetProcesses())
         {
             try
             {
-                if (process.MainWindowHandle != IntPtr.Zero)
-                    running.Add(process.ProcessName);
+                if (process.MainWindowHandle == IntPtr.Zero || string.IsNullOrWhiteSpace(process.MainWindowTitle))
+                    continue;
+
+                var processName = process.ProcessName;
+                runningProcesses.Add(processName);
+                if (pinnedKeys.Contains(processName)) continue;
+
+                string? executable = null;
+                try { executable = process.MainModule?.FileName; }
+                catch (System.ComponentModel.Win32Exception) { }
+
+                windows.Add(new RunningApp
+                {
+                    Name = processName,
+                    Title = process.MainWindowTitle,
+                    ProcessName = processName,
+                    WindowHandle = process.MainWindowHandle,
+                    Icon = !string.IsNullOrWhiteSpace(executable) ? NativeMethods.GetFileIcon(executable) : null
+                });
             }
             catch (InvalidOperationException) { }
             catch (System.ComponentModel.Win32Exception) { }
@@ -127,7 +158,23 @@ public partial class MainWindow : Window
         }
 
         foreach (var item in _dockItems)
-            item.IsRunning = running.Contains(item.ProcessKey);
+            item.IsRunning = runningProcesses.Contains(item.ProcessKey);
+
+        _runningApps.Clear();
+        foreach (var app in windows.OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase).Take(8))
+            _runningApps.Add(app);
+    }
+
+    private void ActivateRunningApp_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: RunningApp app })
+            NativeMethods.ActivateWindow(app.WindowHandle);
+    }
+
+    private void CloseRunningApp_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: RunningApp app })
+            NativeMethods.CloseWindow(app.WindowHandle);
     }
 
     private void SavePins()
