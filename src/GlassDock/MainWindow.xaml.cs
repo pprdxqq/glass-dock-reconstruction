@@ -132,6 +132,7 @@ public partial class MainWindow : Window
         {
             try
             {
+                if (process.Id == Environment.ProcessId) continue;
                 if (process.MainWindowHandle == IntPtr.Zero || string.IsNullOrWhiteSpace(process.MainWindowTitle))
                     continue;
 
