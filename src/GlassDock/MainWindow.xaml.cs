@@ -196,6 +196,10 @@ public partial class MainWindow : Window
         calendar.Activate();
     }
 
-    private void Media_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show("Media-session integration is the next subsystem.", "Glass Dock");
+    private void Media_Click(object sender, RoutedEventArgs e)
+    {
+        var media = new MediaWindow { Owner = this };
+        media.Show();
+        media.Activate();
+    }
 }
