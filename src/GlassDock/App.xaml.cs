@@ -7,6 +7,7 @@ namespace GlassDock;
 public partial class App : Application
 {
     private Mutex? _singleInstanceMutex;
+    private bool _ownsMutex;
     private static readonly string SetupFile = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "GlassDock", "setup-complete.txt");
@@ -15,6 +16,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
         _singleInstanceMutex = new Mutex(true, "Local\\PRDXQ.GlassDock", out var createdNew);
+        _ownsMutex = createdNew;
         if (!createdNew)
         {
             Shutdown();
@@ -33,7 +35,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _singleInstanceMutex?.ReleaseMutex();
+        if (_ownsMutex) _singleInstanceMutex?.ReleaseMutex();
         _singleInstanceMutex?.Dispose();
         base.OnExit(e);
     }
