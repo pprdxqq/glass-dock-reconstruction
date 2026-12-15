@@ -224,6 +224,8 @@ public partial class MainWindow : Window
         panel.Activate();
     }
 
+    private void ShowDesktop_Click(object sender, RoutedEventArgs e) => NativeMethods.ShowDesktop();
+
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
         var settings = new SettingsWindow { Owner = this };
