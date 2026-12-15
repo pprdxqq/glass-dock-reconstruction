@@ -41,6 +41,16 @@ internal static class NativeMethods
         keybd_event(virtualKey, 0, 2, UIntPtr.Zero);
     }
 
+    public static void ShowDesktop()
+    {
+        const byte win = 0x5B;
+        const byte d = 0x44;
+        keybd_event(win, 0, 0, UIntPtr.Zero);
+        keybd_event(d, 0, 0, UIntPtr.Zero);
+        keybd_event(d, 0, 2, UIntPtr.Zero);
+        keybd_event(win, 0, 2, UIntPtr.Zero);
+    }
+
     public static BitmapSource? GetFileIcon(string path)
     {
         var info = new ShellFileInfo();
