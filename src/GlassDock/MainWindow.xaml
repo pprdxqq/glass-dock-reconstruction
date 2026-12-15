@@ -48,7 +48,12 @@
           <ItemsControl.ItemTemplate><DataTemplate>
             <Button Style="{StaticResource DockButton}" ToolTip="{Binding Name}"
                     Tag="{Binding}" Click="PinnedApp_Click">
-              <Image Source="{Binding Icon}" Width="36" Height="36" Stretch="Uniform"/>
+              <Grid Width="38" Height="38">
+                <Image Source="{Binding Icon}" Width="36" Height="36" Stretch="Uniform"/>
+                <Ellipse Width="7" Height="7" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                         Fill="#FF65D99A" Stroke="#DD171C27" StrokeThickness="1"
+                         Visibility="{Binding IsRunning, Converter={x:Static BooleanToVisibilityConverter.Instance}}"/>
+              </Grid>
               <Button.ContextMenu><ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                 <MenuItem Header="Remove from dock" Click="Unpin_Click"/>
               </ContextMenu></Button.ContextMenu>
