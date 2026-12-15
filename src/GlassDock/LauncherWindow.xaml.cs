@@ -100,6 +100,19 @@ public partial class LauncherWindow : Window
             PinRequested?.Invoke(app);
     }
 
+    private void OpenLocation_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: LauncherApp app }) return;
+        try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\\\"{app.Path}\\\"") { UseShellExecute = true }); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Glass Dock"); }
+    }
+
+    private void Uninstall_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo("explorer.exe", "ms-settings:appsfeatures") { UseShellExecute = true }); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Glass Dock"); }
+    }
+
     private void PhoneLink_Click(object sender, RoutedEventArgs e)
     {
         try { Process.Start(new ProcessStartInfo("explorer.exe", "ms-settings:mobile-devices") { UseShellExecute = true }); }
