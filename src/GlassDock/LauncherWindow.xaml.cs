@@ -3,12 +3,14 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
 
 namespace GlassDock;
 
 public sealed record LauncherApp(string Name, string Path)
 {
     public string Location => Path;
+    public BitmapSource? Icon { get; init; }
 }
 
 public partial class LauncherWindow : Window
@@ -39,7 +41,7 @@ public partial class LauncherWindow : Window
                 {
                     var name = System.IO.Path.GetFileNameWithoutExtension(file);
                     if (!_allApps.Any(app => string.Equals(app.Name, name, StringComparison.OrdinalIgnoreCase)))
-                        _allApps.Add(new LauncherApp(name, file));
+                        _allApps.Add(new LauncherApp(name, file) { Icon = NativeMethods.GetFileIcon(file) });
                 }
             }
             catch (UnauthorizedAccessException) { }
