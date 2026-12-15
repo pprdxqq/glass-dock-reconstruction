@@ -189,6 +189,15 @@ public partial class MainWindow : Window
         panel.Activate();
     }
 
+    private void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        var settings = new SettingsWindow { Owner = this };
+        settings.Show();
+        settings.Activate();
+    }
+
+    private void Exit_Click(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
+
     private void Calendar_Click(object sender, RoutedEventArgs e)
     {
         var calendar = new CalendarWindow { Owner = this };
