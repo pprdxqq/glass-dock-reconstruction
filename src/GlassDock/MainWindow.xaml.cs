@@ -233,6 +233,15 @@ public partial class MainWindow : Window
         settings.Activate();
     }
 
+    private void WindowsSettings_Click(object sender, RoutedEventArgs e) =>
+        Process.Start(new ProcessStartInfo("explorer.exe", "ms-settings:") { UseShellExecute = true });
+
+    private void Notifications_Click(object sender, RoutedEventArgs e) =>
+        Process.Start(new ProcessStartInfo("explorer.exe", "ms-settings:notifications") { UseShellExecute = true });
+
+    private void TaskManager_Click(object sender, RoutedEventArgs e) =>
+        Process.Start(new ProcessStartInfo("taskmgr.exe") { UseShellExecute = true });
+
     private void Exit_Click(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
 
     private void Calendar_Click(object sender, RoutedEventArgs e)
