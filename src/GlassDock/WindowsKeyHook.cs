@@ -8,7 +8,9 @@ internal sealed class WindowsKeyHook : IDisposable
 {
     private const int WhKeyboardLl = 13;
     private const int WmKeyDown = 0x0100;
+    private const int WmKeyUp = 0x0101;
     private const int WmSysKeyDown = 0x0104;
+    private const int WmSysKeyUp = 0x0105;
     private const int VkLWin = 0x5B;
     private const int VkRWin = 0x5C;
     private const long DoubleTapWindowMs = 550;
@@ -41,6 +43,7 @@ internal sealed class WindowsKeyHook : IDisposable
     private readonly HookProcedure _callback;
     private IntPtr _hook;
     private long _lastWindowsKeyTick;
+    private bool _windowsKeyIsDown;
 
     public event Action? DoubleTapped;
 
@@ -59,19 +62,26 @@ internal sealed class WindowsKeyHook : IDisposable
 
     private IntPtr HookCallback(int code, IntPtr wParam, IntPtr lParam)
     {
-        if (code >= 0 && (wParam.ToInt32() == WmKeyDown || wParam.ToInt32() == WmSysKeyDown))
+        if (code >= 0)
         {
+            var message = wParam.ToInt32();
             var key = Marshal.PtrToStructure<KeyboardData>(lParam).VirtualKey;
             if (key == VkLWin || key == VkRWin)
             {
-                var now = Stopwatch.GetTimestamp();
-                if (_lastWindowsKeyTick != 0 &&
-                    Stopwatch.GetElapsedTime(_lastWindowsKeyTick, now).TotalMilliseconds <= DoubleTapWindowMs)
+                if (message == WmKeyUp || message == WmSysKeyUp)
+                    _windowsKeyIsDown = false;
+                else if ((message == WmKeyDown || message == WmSysKeyDown) && !_windowsKeyIsDown)
                 {
-                    _lastWindowsKeyTick = 0;
-                    _dispatcher.BeginInvoke(() => DoubleTapped?.Invoke());
+                    _windowsKeyIsDown = true;
+                    var now = Stopwatch.GetTimestamp();
+                    if (_lastWindowsKeyTick != 0 &&
+                        Stopwatch.GetElapsedTime(_lastWindowsKeyTick, now).TotalMilliseconds <= DoubleTapWindowMs)
+                    {
+                        _lastWindowsKeyTick = 0;
+                        _dispatcher.BeginInvoke(new Action(() => DoubleTapped?.Invoke()));
+                    }
+                    else _lastWindowsKeyTick = now;
                 }
-                else _lastWindowsKeyTick = now;
             }
         }
         return CallNextHookEx(_hook, code, wParam, lParam);
