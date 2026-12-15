@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
+using System.Globalization;
 using System.Windows.Threading;
 
 namespace GlassDock;
@@ -57,6 +58,7 @@ public partial class MainWindow : Window
 {
     private readonly ObservableCollection<DockItem> _dockItems = [];
     private readonly DispatcherTimer _runningTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly string _pinsFile = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "GlassDock", "pins.json");
@@ -70,6 +72,8 @@ public partial class MainWindow : Window
         LoadPins();
         _runningTimer.Tick += (_, _) => RefreshRunningApps();
         _runningTimer.Start();
+        _clockTimer.Tick += (_, _) => UpdateClock();
+        _clockTimer.Start();
     }
 
     private void LoadPins()
@@ -137,6 +141,13 @@ public partial class MainWindow : Window
         Left = area.Left + (area.Width - Width) / 2;
         Top = area.Bottom - Height - 8;
         NativeMethods.TryEnableBlur(new WindowInteropHelper(this).Handle);
+        UpdateClock();
+    }
+
+    private void UpdateClock()
+    {
+        ClockText.Text = DateTime.Now.ToString("HH:mm", CultureInfo.CurrentCulture);
+        DateText.Text = DateTime.Now.ToString("ddd, d MMM", CultureInfo.CurrentCulture);
     }
 
     private void Launcher_Click(object sender, RoutedEventArgs e)
