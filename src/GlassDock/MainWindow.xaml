@@ -37,7 +37,7 @@
     </Style>
   </Window.Resources>
   <Grid>
-    <Border Margin="8,7,8,13" CornerRadius="30" BorderThickness="1" BorderBrush="#66FFFFFF">
+    <Border Margin="8,7,8,13" CornerRadius="30" BorderThickness="1" BorderBrush="#66FFFFFF" AllowDrop="True" DragOver="Dock_DragOver" Drop="Dock_Drop">
       <Border.ContextMenu><ContextMenu>
         <MenuItem Header="Settings" Click="Settings_Click"/>
         <Separator/>
