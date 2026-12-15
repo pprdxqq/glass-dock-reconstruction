@@ -10,8 +10,11 @@ A working development build is taking shape. It is **not yet a 1:1 replacement**
 
 - .NET 8 / WPF desktop shell with translucent glass styling and animated hover magnification.
 - Pinned application shortcuts persisted locally in `%APPDATA%\GlassDock\pins.json`.
-- Native Windows application icons and basic visible-process indicators.
-- Start Menu application discovery, icon-grid search, double-click launch and pin-to-dock actions.
+- Native Windows application icons, running-window indicators and a separate strip for unpinned visible apps.
+- Double-tap the Windows key to open the launcher; the hook observes only Windows-key down/up events and does not suppress them.
+- Drag files, folders or shortcuts onto the dock to pin them.
+- Show Desktop shortcut and dock context actions for Windows Settings, Notifications, Task Manager and Exit.
+- Start Menu application discovery, icon-grid search, double-click launch, pin-to-dock, open-file-location and Windows uninstall-settings actions.
 - Control Center with Windows Wi-Fi, Bluetooth, sound, display and power-settings shortcuts.
 - Master output volume and mute controls through NAudio.
 - Focus countdown timer and guarded lock/sleep/restart/shutdown actions.
@@ -26,7 +29,7 @@ A working development build is taking shape. It is **not yet a 1:1 replacement**
 - Discord call state, Phone Link data integration and earbud battery details.
 - Direct Wi-Fi/Bluetooth toggles, brightness control and SteelSeries Sonar mixer.
 - Persistent live timer/earbud/call widgets docked beside the main dock.
-- Automatic update service, signed installer, uninstall/restore flow and full QA on Windows 10/11.
+- Full automatic update service, signed installer, taskbar restore flow and full interactive QA on Windows 10/11.
 
 ## Build
 
