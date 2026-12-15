@@ -59,6 +59,7 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<DockItem> _dockItems = [];
     private readonly DispatcherTimer _runningTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly WindowsKeyHook _windowsKeyHook;
     private readonly string _pinsFile = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "GlassDock", "pins.json");
@@ -69,6 +70,10 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = this;
+        _windowsKeyHook = new WindowsKeyHook(Dispatcher);
+        _windowsKeyHook.DoubleTapped += OpenLauncher;
+        _ = _windowsKeyHook.Start();
+        Closed += (_, _) => _windowsKeyHook.Dispose();
         LoadPins();
         _runningTimer.Tick += (_, _) => RefreshRunningApps();
         _runningTimer.Start();
@@ -150,7 +155,9 @@ public partial class MainWindow : Window
         DateText.Text = DateTime.Now.ToString("ddd, d MMM", CultureInfo.CurrentCulture);
     }
 
-    private void Launcher_Click(object sender, RoutedEventArgs e)
+    private void Launcher_Click(object sender, RoutedEventArgs e) => OpenLauncher();
+
+    private void OpenLauncher()
     {
         var launcher = new LauncherWindow { Owner = this };
         launcher.PinRequested += app =>
