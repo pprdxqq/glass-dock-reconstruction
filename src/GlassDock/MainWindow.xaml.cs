@@ -171,6 +171,34 @@ public partial class MainWindow : Window
         launcher.Activate();
     }
 
+    private void Dock_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Link : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void Dock_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop) ||
+            e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
+
+        foreach (var path in paths)
+        {
+            if (!File.Exists(path) && !Directory.Exists(path)) continue;
+            if (_dockItems.Any(x => string.Equals(x.Path, path, StringComparison.OrdinalIgnoreCase))) continue;
+            var name = System.IO.Path.GetFileNameWithoutExtension(path);
+            _dockItems.Add(new DockItem
+            {
+                Name = string.IsNullOrWhiteSpace(name) ? path : name,
+                Path = path,
+                Glyph = Directory.Exists(path) ? "▣" : "◈",
+                Icon = NativeMethods.GetFileIcon(path)
+            });
+        }
+        SavePins();
+        RefreshRunningApps();
+    }
+
     private void PinnedApp_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: DockItem item }) return;
