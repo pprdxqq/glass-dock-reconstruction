@@ -40,6 +40,9 @@
     <Border Margin="8,7,8,13" CornerRadius="30" BorderThickness="1" BorderBrush="#66FFFFFF" AllowDrop="True" DragOver="Dock_DragOver" Drop="Dock_Drop">
       <Border.ContextMenu><ContextMenu>
         <MenuItem Header="Settings" Click="Settings_Click"/>
+        <MenuItem Header="Windows settings" Click="WindowsSettings_Click"/>
+        <MenuItem Header="Notifications" Click="Notifications_Click"/>
+        <MenuItem Header="Task Manager" Click="TaskManager_Click"/>
         <Separator/>
         <MenuItem Header="Exit Glass Dock" Click="Exit_Click"/>
       </ContextMenu></Border.ContextMenu>
