@@ -33,12 +33,17 @@ public partial class LauncherWindow : Window
 
         foreach (var root in roots.Where(Directory.Exists))
         {
-            foreach (var file in Directory.EnumerateFiles(root, "*.lnk", SearchOption.AllDirectories))
+            try
             {
-                var name = System.IO.Path.GetFileNameWithoutExtension(file);
-                if (!_allApps.Any(app => string.Equals(app.Name, name, StringComparison.OrdinalIgnoreCase)))
-                    _allApps.Add(new LauncherApp(name, file));
+                foreach (var file in Directory.EnumerateFiles(root, "*.lnk", SearchOption.AllDirectories))
+                {
+                    var name = System.IO.Path.GetFileNameWithoutExtension(file);
+                    if (!_allApps.Any(app => string.Equals(app.Name, name, StringComparison.OrdinalIgnoreCase)))
+                        _allApps.Add(new LauncherApp(name, file));
+                }
             }
+            catch (UnauthorizedAccessException) { }
+            catch (IOException) { }
         }
 
         foreach (var app in _allApps.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase))
@@ -47,7 +52,6 @@ public partial class LauncherWindow : Window
 
     private void SearchBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
     {
-        if (_visibleApps is null) return;
         var query = SearchBox.Text.Trim();
         _visibleApps.Clear();
         foreach (var app in _allApps.Where(x => x.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase))
@@ -55,7 +59,9 @@ public partial class LauncherWindow : Window
             _visibleApps.Add(app);
     }
 
-    private void AppsList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    private void AppsList_MouseDoubleClick(object sender, MouseButtonEventArgs e) => LaunchSelected();
+
+    private void LaunchSelected()
     {
         if (AppsList.SelectedItem is not LauncherApp app) return;
         try
@@ -81,8 +87,7 @@ public partial class LauncherWindow : Window
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape) Close();
-        if (e.Key == Key.Enter) AppsList_MouseDoubleClick(this,
-            new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left));
+        if (e.Key == Key.Enter) LaunchSelected();
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
