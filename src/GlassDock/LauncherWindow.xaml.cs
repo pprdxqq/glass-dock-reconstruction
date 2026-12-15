@@ -100,5 +100,11 @@ public partial class LauncherWindow : Window
             PinRequested?.Invoke(app);
     }
 
+    private void PhoneLink_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo("explorer.exe", "ms-settings:mobile-devices") { UseShellExecute = true }); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Glass Dock"); }
+    }
+
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }
