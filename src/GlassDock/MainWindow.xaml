@@ -37,7 +37,7 @@
       <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="8" Opacity=".48" Color="#000000"/></Border.Effect>
       <Grid Margin="12,7">
         <Grid.ColumnDefinitions><ColumnDefinition Width="218"/><ColumnDefinition Width="*"/><ColumnDefinition Width="164"/></Grid.ColumnDefinitions>
-        <Border Grid.Column="0" CornerRadius="22" Background="#24FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="1" Margin="0,0,10,0" Padding="10,5">
+        <Border Grid.Column="0" CornerRadius="22" Background="#24FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="1" Margin="0,0,10,0" Padding="10,5" MouseLeftButtonUp="Media_Click" Cursor="Hand">
           <DockPanel>
             <Border Width="38" Height="38" CornerRadius="12" Background="#FF7D52D9" VerticalAlignment="Center" Margin="0,0,9,0">
               <TextBlock Text="◉" FontSize="23" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
