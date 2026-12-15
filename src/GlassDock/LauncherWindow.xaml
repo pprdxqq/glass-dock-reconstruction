@@ -44,6 +44,8 @@
             <DataTemplate.Resources>
               <ContextMenu x:Key="AppContextMenu" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                 <MenuItem Header="Pin to dock" Click="Pin_Click"/>
+                <MenuItem Header="Open file location" Click="OpenLocation_Click"/>
+                <MenuItem Header="App settings / uninstall" Click="Uninstall_Click"/>
               </ContextMenu>
             </DataTemplate.Resources>
             <Border CornerRadius="10" Padding="5" ContextMenu="{StaticResource AppContextMenu}">
