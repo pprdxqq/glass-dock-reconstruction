@@ -70,6 +70,13 @@ public partial class ControlCenterWindow : Window
         TimerStatus.Text = $"Remaining: {remaining:mm\\:ss}";
     }
 
+    private void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        var settings = new SettingsWindow { Owner = this };
+        settings.Show();
+        settings.Activate();
+    }
+
     private void PowerAction_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string action }) return;
