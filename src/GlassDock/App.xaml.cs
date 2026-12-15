@@ -1,10 +1,12 @@
 using System.IO;
 using System.Windows;
+using System.Threading;
 
 namespace GlassDock;
 
 public partial class App : Application
 {
+    private Mutex? _singleInstanceMutex;
     private static readonly string SetupFile = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "GlassDock", "setup-complete.txt");
@@ -12,6 +14,12 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        _singleInstanceMutex = new Mutex(true, "Local\\PRDXQ.GlassDock", out var createdNew);
+        if (!createdNew)
+        {
+            Shutdown();
+            return;
+        }
         if (!File.Exists(SetupFile))
         {
             var welcome = new OnboardingWindow();
@@ -21,6 +29,13 @@ public partial class App : Application
         {
             new MainWindow().Show();
         }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _singleInstanceMutex?.ReleaseMutex();
+        _singleInstanceMutex?.Dispose();
+        base.OnExit(e);
     }
 
     public static void CompleteSetup()
