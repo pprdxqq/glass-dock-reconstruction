@@ -20,6 +20,7 @@
       <TextBlock Text="Windows settings" Foreground="#FFB8C0D0" FontSize="12" Margin="2,18,0,8"/>
       <Button Content="Power &amp; battery" Tag="ms-settings:powersleep" Click="OpenSetting_Click" HorizontalContentAlignment="Left" Padding="12" Margin="3" Background="#20FFFFFF" Foreground="White" BorderBrush="#44FFFFFF"/>
       <Button Content="Personalization" Tag="ms-settings:personalization" Click="OpenSetting_Click" HorizontalContentAlignment="Left" Padding="12" Margin="3" Background="#20FFFFFF" Foreground="White" BorderBrush="#44FFFFFF"/>
+      <Button Content="Settings" Click="Settings_Click" HorizontalContentAlignment="Left" Padding="12" Margin="3" Background="#20FFFFFF" Foreground="White" BorderBrush="#44FFFFFF"/>
       <TextBlock Text="Focus timer" Foreground="#FFB8C0D0" FontSize="12" Margin="2,18,0,8"/>
       <DockPanel>
         <TextBox x:Name="MinutesBox" Text="5" Width="66" Padding="8" Background="#28FFFFFF" Foreground="White" BorderBrush="#44FFFFFF"/>
