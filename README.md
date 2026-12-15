@@ -1,28 +1,55 @@
 # Glass Dock Reconstruction
 
-An independent Windows desktop reconstruction of the publicly observable Glass Dock experience.
+An independent Windows desktop implementation based on the publicly observable Glass Dock product and its published screenshots/documentation.
 
-## Status
-Early foundation. This repository is not yet a functional replacement and is not ready for distribution.
+## Current status
 
-## Planned stack
-- .NET 8 / WPF for the Windows desktop shell
-- Native Windows interop for window positioning, taskbar integration, audio and system controls
-- Modular services for pinned apps, running apps, launcher, control center and live widgets
+A working development build is taking shape. It is **not yet a 1:1 replacement** and is not ready for commercial distribution.
 
-## Milestones
-1. Transparent always-on-top dock shell and interaction model.
-2. Pinned/running application discovery and launch.
-3. Launcher search and Control Center panels.
-4. Windows audio, brightness, Wi-Fi and Bluetooth where supported.
-5. Glass Live integrations, onboarding, settings and updater.
-6. Windows 10/11 testing, installer packaging and signing.
+## Implemented
+
+- .NET 8 / WPF desktop shell with translucent glass styling and animated hover magnification.
+- Pinned application shortcuts persisted locally in `%APPDATA%\GlassDock\pins.json`.
+- Native Windows application icons and basic visible-process indicators.
+- Start Menu application discovery, icon-grid search, double-click launch and pin-to-dock actions.
+- Control Center with Windows Wi-Fi, Bluetooth, sound, display and power-settings shortcuts.
+- Master output volume and mute controls through NAudio.
+- Focus countdown timer and guarded lock/sleep/restart/shutdown actions.
+- Calendar panel with live clock and month navigation.
+- Glass Live media transport buttons using Windows media keys.
+- First-run onboarding and a Start with Windows setting.
+
+## Not implemented yet
+
+- Hiding/replacing the Windows taskbar and Windows-key-only activation.
+- Full live media-session metadata, artwork, timeline, lyrics and video.
+- Discord call state, Phone Link data integration and earbud battery details.
+- Direct Wi-Fi/Bluetooth toggles, brightness control and SteelSeries Sonar mixer.
+- Persistent live timer/earbud/call widgets docked beside the main dock.
+- Automatic update service, signed installer, uninstall/restore flow and full QA on Windows 10/11.
 
 ## Build
-Install the .NET 8 SDK and Visual Studio 2022 with the .NET desktop development workload. Open `src/GlassDock/GlassDock.csproj` in Visual Studio or run `dotnet build src/GlassDock/GlassDock.csproj`.
+
+Requirements:
+- Windows 10 or 11
+- .NET 8 SDK
+- Visual Studio 2022 with the .NET desktop development workload
+
+Open `src/GlassDock.sln` or run:
+
+```powershell
+dotnet build src/GlassDock.sln --configuration Release
+```
+
+A Windows GitHub Actions build runs on pushes and pull requests.
 
 ## Rights and attribution
-This is an independent implementation. No original source code, logos, screenshots, or other proprietary assets have been copied into this repository. Before commercial distribution, obtain and retain written permission covering any third-party code, artwork, branding, and other assets intended for reuse, and review all dependency licenses.
 
-## Limitations
-The initial shell is a development foundation only. It does not yet implement system controls, application discovery, integrations, automatic updates, or a production installer.
+This repository is an independent implementation. The original public repository exposes documentation and screenshots, but no application source tree or declared license. Written permission from the product owner to reproduce the product has been supplied by the user. Before commercial distribution, retain that authorization and verify rights for any third-party code, artwork, fonts, trademarks or assets that are reused. The implementation here does not copy original binaries or artwork.
+
+## Safety and privacy
+
+- No analytics or telemetry is implemented.
+- Pinned-app settings are stored locally.
+- Windows power actions require confirmation, except Lock.
+- The application does not hide the Windows taskbar or intercept the Windows key in this development build.
