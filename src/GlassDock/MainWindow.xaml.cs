@@ -99,8 +99,12 @@ public partial class MainWindow : Window
         SavePins();
     }
 
-    private void ControlCenter_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show("The Control Center is not implemented yet.", "Glass Dock");
+    private void ControlCenter_Click(object sender, RoutedEventArgs e)
+    {
+        var panel = new ControlCenterWindow { Owner = this };
+        panel.Show();
+        panel.Activate();
+    }
 
     private void Media_Click(object sender, RoutedEventArgs e) =>
         MessageBox.Show("Media controls are not implemented yet.", "Glass Dock");
