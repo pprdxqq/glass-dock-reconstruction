@@ -6,6 +6,7 @@
         ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize"
         Loaded="Window_Loaded">
   <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
     <Style x:Key="DockButton" TargetType="Button">
       <Setter Property="Width" Value="54"/><Setter Property="Height" Value="54"/>
       <Setter Property="Margin" Value="4,0"/><Setter Property="Foreground" Value="#FFF7F8FC"/>
@@ -52,7 +53,7 @@
                 <Image Source="{Binding Icon}" Width="36" Height="36" Stretch="Uniform"/>
                 <Ellipse Width="7" Height="7" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                          Fill="#FF65D99A" Stroke="#DD171C27" StrokeThickness="1"
-                         Visibility="{Binding IsRunning, Converter={x:Static BooleanToVisibilityConverter.Instance}}"/>
+                         Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}"/>
               </Grid>
               <Button.ContextMenu><ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                 <MenuItem Header="Remove from dock" Click="Unpin_Click"/>
