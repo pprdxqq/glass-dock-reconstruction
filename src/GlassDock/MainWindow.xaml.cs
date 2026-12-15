@@ -31,6 +31,7 @@ public sealed class DockItem : INotifyPropertyChanged
     }
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    [JsonIgnore]
     public string ProcessKey
     {
         get
