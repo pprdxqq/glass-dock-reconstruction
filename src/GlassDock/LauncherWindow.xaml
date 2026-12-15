@@ -22,17 +22,17 @@
                MouseDoubleClick="AppsList_MouseDoubleClick"
                ScrollViewer.VerticalScrollBarVisibility="Auto">
         <ListBox.ItemTemplate><DataTemplate>
+          <DataTemplate.Resources>
+            <ContextMenu x:Key="AppContextMenu" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+              <MenuItem Header="Pin to dock" Click="Pin_Click"/>
+            </ContextMenu>
+          </DataTemplate.Resources>
           <Border Padding="12,10" Margin="0,3" CornerRadius="12" Background="#18FFFFFF" ContextMenu="{StaticResource AppContextMenu}">
             <DockPanel><TextBlock Text="◈" FontSize="20" Width="38" VerticalAlignment="Center" Foreground="#FFB8C0D0"/>
               <StackPanel><TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="#FFF7F8FC"/>
                 <TextBlock Text="{Binding Location}" FontSize="10" Foreground="#FF9EA8B9" TextTrimming="CharacterEllipsis"/></StackPanel>
             </DockPanel>
           </Border>
-          <DataTemplate.Resources>
-            <ContextMenu x:Key="AppContextMenu" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-              <MenuItem Header="Pin to dock" Click="Pin_Click"/>
-            </ContextMenu>
-          </DataTemplate.Resources>
         </DataTemplate></ListBox.ItemTemplate>
       </ListBox>
       <TextBlock Grid.Row="3" Text="Double-click an app to launch · Shortcuts are read from your Start Menu"
