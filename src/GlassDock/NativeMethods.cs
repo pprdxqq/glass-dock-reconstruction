@@ -35,10 +35,31 @@ internal static class NativeMethods
     [DllImport("user32.dll")]
     private static extern void keybd_event(byte virtualKey, byte scanCode, uint flags, UIntPtr extraInfo);
 
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hwnd, int command);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hwnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
+
     public static void SendMediaKey(byte virtualKey)
     {
         keybd_event(virtualKey, 0, 0, UIntPtr.Zero);
         keybd_event(virtualKey, 0, 2, UIntPtr.Zero);
+    }
+
+    public static void ActivateWindow(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return;
+        _ = ShowWindow(hwnd, 9);
+        _ = SetForegroundWindow(hwnd);
+    }
+
+    public static void CloseWindow(IntPtr hwnd)
+    {
+        if (hwnd != IntPtr.Zero) _ = PostMessage(hwnd, 0x0010, IntPtr.Zero, IntPtr.Zero);
     }
 
     public static void ShowDesktop()
