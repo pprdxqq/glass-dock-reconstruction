@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
+using NAudio.CoreAudioApi;
 
 namespace GlassDock;
 
@@ -9,11 +10,46 @@ public partial class ControlCenterWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private DateTime _deadline;
     private bool _running;
+    private bool _loadingAudio = true;
 
     public ControlCenterWindow()
     {
         InitializeComponent();
         _timer.Tick += Timer_Tick;
+        try
+        {
+            using var enumerator = new MMDeviceEnumerator();
+            using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+            VolumeSlider.Value = device.AudioEndpointVolume.MasterVolumeLevelScalar * 100;
+            MuteButton.Content = device.AudioEndpointVolume.Mute ? "Unmute" : "Mute";
+        }
+        catch (Exception) { VolumeLabel.Text = "N/A"; }
+        _loadingAudio = false;
+    }
+
+    private void VolumeSlider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        VolumeLabel.Text = $"{(int)VolumeSlider.Value}%";
+        if (_loadingAudio) return;
+        try
+        {
+            using var enumerator = new MMDeviceEnumerator();
+            using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+            device.AudioEndpointVolume.MasterVolumeLevelScalar = (float)(VolumeSlider.Value / 100);
+        }
+        catch (Exception ex) { TimerStatus.Text = $"Audio control unavailable: {ex.Message}"; }
+    }
+
+    private void Mute_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            using var enumerator = new MMDeviceEnumerator();
+            using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+            device.AudioEndpointVolume.Mute = !device.AudioEndpointVolume.Mute;
+            MuteButton.Content = device.AudioEndpointVolume.Mute ? "Unmute" : "Mute";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Glass Dock"); }
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
