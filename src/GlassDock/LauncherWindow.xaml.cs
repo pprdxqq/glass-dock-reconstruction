@@ -90,5 +90,13 @@ public partial class LauncherWindow : Window
         if (e.Key == Key.Enter) LaunchSelected();
     }
 
+    public event Action<LauncherApp>? PinRequested;
+
+    private void Pin_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: LauncherApp app })
+            PinRequested?.Invoke(app);
+    }
+
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }
