@@ -1,25 +1,61 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Windows.Media.Imaging;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace GlassDock;
 
-public sealed class DockItem
+public sealed class DockItem : INotifyPropertyChanged
 {
+    private bool _isRunning;
     public string Name { get; set; } = "";
     public string Path { get; set; } = "";
     public string Glyph { get; set; } = "◈";
     [JsonIgnore] public BitmapSource? Icon { get; set; }
+    [JsonIgnore]
+    public bool IsRunning
+    {
+        get => _isRunning;
+        set
+        {
+            if (_isRunning == value) return;
+            _isRunning = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsRunning)));
+        }
+    }
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string ProcessKey
+    {
+        get
+        {
+            var name = Name.Trim().ToLowerInvariant();
+            return name switch
+            {
+                "file explorer" => "explorer",
+                "google chrome" => "chrome",
+                "microsoft edge" => "msedge",
+                "visual studio code" => "code",
+                "discord" => "discord",
+                "spotify" => "spotify",
+                "steam" => "steam",
+                "mozilla firefox" => "firefox",
+                _ => System.IO.Path.GetFileNameWithoutExtension(Path).ToLowerInvariant()
+            };
+        }
+    }
 }
 
 public partial class MainWindow : Window
 {
     private readonly ObservableCollection<DockItem> _dockItems = [];
+    private readonly DispatcherTimer _runningTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly string _pinsFile = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "GlassDock", "pins.json");
@@ -31,6 +67,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = this;
         LoadPins();
+        _runningTimer.Tick += (_, _) => RefreshRunningApps();
+        _runningTimer.Start();
     }
 
     private void LoadPins()
@@ -60,6 +98,26 @@ public partial class MainWindow : Window
                 _dockItems.Add(new DockItem { Name = "File Explorer", Path = explorerPath, Glyph = "▣", Icon = NativeMethods.GetFileIcon(explorerPath) });
             SavePins();
         }
+        RefreshRunningApps();
+    }
+
+    private void RefreshRunningApps()
+    {
+        var running = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var process in Process.GetProcesses())
+        {
+            try
+            {
+                if (process.MainWindowHandle != IntPtr.Zero)
+                    running.Add(process.ProcessName);
+            }
+            catch (InvalidOperationException) { }
+            catch (System.ComponentModel.Win32Exception) { }
+            finally { process.Dispose(); }
+        }
+
+        foreach (var item in _dockItems)
+            item.IsRunning = running.Contains(item.ProcessKey);
     }
 
     private void SavePins()
@@ -88,6 +146,7 @@ public partial class MainWindow : Window
             if (_dockItems.Any(x => string.Equals(x.Path, app.Path, StringComparison.OrdinalIgnoreCase))) return;
             _dockItems.Add(new DockItem { Name = app.Name, Path = app.Path, Glyph = "◈", Icon = NativeMethods.GetFileIcon(app.Path) });
             SavePins();
+            RefreshRunningApps();
         };
         launcher.Show();
         launcher.Activate();
@@ -119,5 +178,5 @@ public partial class MainWindow : Window
     }
 
     private void Media_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show("Media controls are not implemented yet.", "Glass Dock");
+        MessageBox.Show("Media-session integration is the next subsystem.", "Glass Dock");
 }
