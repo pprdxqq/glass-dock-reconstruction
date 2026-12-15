@@ -17,7 +17,13 @@
         <Button Content="◖   Sound" Tag="ms-settings:sound" Click="OpenSetting_Click" Margin="3" Padding="12" Background="#28FFFFFF" Foreground="White" BorderBrush="#44FFFFFF"/>
         <Button Content="☼   Display" Tag="ms-settings:display" Click="OpenSetting_Click" Margin="3" Padding="12" Background="#28FFFFFF" Foreground="White" BorderBrush="#44FFFFFF"/>
       </UniformGrid>
-      <TextBlock Text="Windows settings" Foreground="#FFB8C0D0" FontSize="12" Margin="2,18,0,8"/>
+      <TextBlock Text="Volume" Foreground="#FFB8C0D0" FontSize="12" Margin="2,18,0,8"/>
+      <DockPanel Margin="3,0,3,8">
+        <Button x:Name="MuteButton" Content="Mute" Click="Mute_Click" Padding="10,5" Background="#28FFFFFF" Foreground="White" BorderBrush="#44FFFFFF" DockPanel.Dock="Right"/>
+        <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="50" VerticalAlignment="Center" Margin="4,0,10,0" ValueChanged="VolumeSlider_Changed"/>
+        <TextBlock x:Name="VolumeLabel" Text="50%" Foreground="White" VerticalAlignment="Center" Width="36"/>
+      </DockPanel>
+      <TextBlock Text="Windows settings" Foreground="#FFB8C0D0" FontSize="12" Margin="2,10,0,8"/>
       <Button Content="Power &amp; battery" Tag="ms-settings:powersleep" Click="OpenSetting_Click" HorizontalContentAlignment="Left" Padding="12" Margin="3" Background="#20FFFFFF" Foreground="White" BorderBrush="#44FFFFFF"/>
       <Button Content="Personalization" Tag="ms-settings:personalization" Click="OpenSetting_Click" HorizontalContentAlignment="Left" Padding="12" Margin="3" Background="#20FFFFFF" Foreground="White" BorderBrush="#44FFFFFF"/>
       <Button Content="Settings" Click="Settings_Click" HorizontalContentAlignment="Left" Padding="12" Margin="3" Background="#20FFFFFF" Foreground="White" BorderBrush="#44FFFFFF"/>
