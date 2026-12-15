@@ -1,22 +1,69 @@
 using System.Runtime.InteropServices;
+using System.Windows.Interop;
+using System.Windows.Media.Imaging;
+
 namespace GlassDock;
+
 internal static class NativeMethods
 {
     [StructLayout(LayoutKind.Sequential)]
     private struct AccentPolicy { public int State; public int Flags; public int GradientColor; public int AnimationId; }
+
     [StructLayout(LayoutKind.Sequential)]
     private struct WindowCompositionAttributeData { public int Attribute; public IntPtr Data; public int SizeOfData; }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct ShellFileInfo
+    {
+        public IntPtr IconHandle;
+        public int IconIndex;
+        public uint Attributes;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string DisplayName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string TypeName;
+    }
+
     [DllImport("user32.dll")]
     private static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr SHGetFileInfo(string path, uint fileAttributes, ref ShellFileInfo info,
+        uint fileInfoSize, uint flags);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool DestroyIcon(IntPtr handle);
+
+    public static BitmapSource? GetFileIcon(string path)
+    {
+        var info = new ShellFileInfo();
+        const uint icon = 0x100;
+        const uint useFileAttributes = 0x10;
+        var result = SHGetFileInfo(path, 0, ref info,
+            (uint)Marshal.SizeOf<ShellFileInfo>(), icon);
+        if (result == IntPtr.Zero || info.IconHandle == IntPtr.Zero)
+        {
+            result = SHGetFileInfo(path, 0x80, ref info,
+                (uint)Marshal.SizeOf<ShellFileInfo>(), icon | useFileAttributes);
+        }
+        if (result == IntPtr.Zero || info.IconHandle == IntPtr.Zero) return null;
+        try
+        {
+            var source = Imaging.CreateBitmapSourceFromHIcon(info.IconHandle,
+                System.Windows.Int32Rect.Empty, BitmapSizeOptions.FromWidthAndHeight(48, 48));
+            source.Freeze();
+            return source;
+        }
+        finally { _ = DestroyIcon(info.IconHandle); }
+    }
+
     public static void TryEnableBlur(IntPtr hwnd)
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763)) return;
         var policy = new AccentPolicy { State = 4, Flags = 2, GradientColor = unchecked((int)0xCC202632) };
-        var size = Marshal.SizeOf<AccentPolicy>();
-        var memory = Marshal.AllocHGlobal(size);
-        try {
+        var memory = Marshal.AllocHGlobal(Marshal.SizeOf<AccentPolicy>());
+        try
+        {
             Marshal.StructureToPtr(policy, memory, false);
-            var data = new WindowCompositionAttributeData { Attribute = 19, Data = memory, SizeOfData = size };
+            var data = new WindowCompositionAttributeData { Attribute = 19, Data = memory, SizeOfData = Marshal.SizeOf<AccentPolicy>() };
             _ = SetWindowCompositionAttribute(hwnd, ref data);
         }
         finally { Marshal.FreeHGlobal(memory); }
