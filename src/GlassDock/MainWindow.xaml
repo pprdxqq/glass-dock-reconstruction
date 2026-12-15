@@ -82,7 +82,7 @@
         </StackPanel>
         <Border Grid.Column="2" CornerRadius="22" Background="#18FFFFFF" BorderBrush="#28FFFFFF" BorderThickness="1" Margin="8,0,0,0" Padding="10,4">
           <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <Button Content="⌁" FontSize="17" Foreground="#FFE7EAF2" Background="Transparent" BorderThickness="0" Padding="3" Click="ControlCenter_Click" ToolTip="Network"/>
               <Button Content="◖" FontSize="16" Foreground="#FFE7EAF2" Background="Transparent" BorderThickness="0" Padding="3" Click="ControlCenter_Click" ToolTip="Sound"/>
@@ -93,6 +93,7 @@
                   <TextBlock x:Name="DateText" Text="---" Foreground="#FFB8C0D0" FontSize="9" TextAlignment="Right"/></StackPanel>
               </Button>
             </StackPanel>
+            <Button Grid.Column="2" Content="▱" FontSize="16" Foreground="#FFE7EAF2" Background="Transparent" BorderThickness="0" Padding="3" Click="ShowDesktop_Click" ToolTip="Show desktop"/>
           </Grid>
         </Border>
       </Grid>
